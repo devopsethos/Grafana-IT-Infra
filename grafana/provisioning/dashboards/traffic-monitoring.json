@@ -1,0 +1,831 @@
+{
+  "annotations": {
+    "list": [{
+      "builtIn": 1,
+      "datasource": "-- Grafana --",
+      "enable": true,
+      "hide": true,
+      "iconColor": "rgba(0, 211, 255, 1)",
+      "name": "Annotations & Alerts",
+      "type": "dashboard"
+    }]
+  },
+  "editable": true,
+  "gnetId": null,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0},
+      "id": 200,
+      "panels": [],
+      "title": "External Connectivity & Server Info",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "custom": {"align": "center", "displayMode": "color-background"},
+          "mappings": [
+            {"options": {"1": {"color": "green", "index": 0, "text": "UP"}}, "type": "value"},
+            {"options": {"0": {"color": "red", "index": 1, "text": "DOWN"}}, "type": "value"}
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "red", "value": null},
+              {"color": "green", "value": 1}
+            ]
+          }
+        }
+      },
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 1},
+      "id": 100,
+      "options": {"showHeader": true},
+      "targets": [{
+        "expr": "probe_success{job=\"ping_external\", instance=\"8.8.8.8\"}",
+        "format": "table",
+        "instant": true,
+        "refId": "A"
+      }],
+      "title": "Ping Status - Google DNS (8.8.8.8)",
+      "transformations": [
+        {"id": "organize", "options": {"excludeByName": {"Time": true, "__name__": true, "group": true, "instance": true, "job": true, "target_name": true}, "renameByName": {"Value": "Status"}}}
+      ],
+      "type": "table"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "custom": {"align": "center", "displayMode": "color-background"},
+          "mappings": [
+            {"options": {"1": {"color": "green", "index": 0, "text": "UP"}}, "type": "value"},
+            {"options": {"0": {"color": "red", "index": 1, "text": "DOWN"}}, "type": "value"}
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "red", "value": null},
+              {"color": "green", "value": 1}
+            ]
+          }
+        }
+      },
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 1},
+      "id": 101,
+      "options": {"showHeader": true},
+      "targets": [{
+        "expr": "probe_success{job=\"ping_external\", instance=\"1.1.1.1\"}",
+        "format": "table",
+        "instant": true,
+        "refId": "A"
+      }],
+      "title": "Ping Status - Cloudflare DNS (1.1.1.1)",
+      "transformations": [
+        {"id": "organize", "options": {"excludeByName": {"Time": true, "__name__": true, "group": true, "instance": true, "job": true, "target_name": true}, "renameByName": {"Value": "Status"}}}
+      ],
+      "type": "table"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"},
+          "unit": "ms"
+        }
+      },
+      "gridPos": {"h": 4, "w": 12, "x": 12, "y": 1},
+      "id": 102,
+      "options": {
+        "legend": {"calcs": ["mean", "last", "max"], "displayMode": "table", "placement": "bottom"},
+        "tooltip": {"mode": "multi"}
+      },
+      "targets": [
+        {"expr": "probe_duration_seconds{job=\"ping_external\"} * 1000", "legendFormat": "{{instance}}"}
+      ],
+      "title": "Ping Latency - External DNS",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "custom": {"align": "auto", "displayMode": "auto"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}]}
+        },
+        "overrides": [
+          {
+            "matcher": {"id": "byName", "options": "IP Address"},
+            "properties": [{"id": "custom.width", "value": 130}]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Server Name"},
+            "properties": [{"id": "custom.width", "value": 140}]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Hostname"},
+            "properties": [{"id": "custom.width", "value": 100}]
+          },
+          {
+            "matcher": {"id": "byName", "options": "OS Version"},
+            "properties": [
+              {"id": "custom.width", "value": 180}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Architecture"},
+            "properties": [
+              {"id": "custom.width", "value": 100}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "CPU Cores"},
+            "properties": [
+              {"id": "custom.width", "value": 90},
+              {"id": "unit", "value": "short"},
+              {"id": "custom.displayMode", "value": "color-background"},
+              {"id": "thresholds", "value": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 20}, {"color": "orange", "value": 40}]}}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Total RAM (GB)"},
+            "properties": [
+              {"id": "custom.width", "value": 110},
+              {"id": "unit", "value": "short"},
+              {"id": "decimals", "value": 0},
+              {"id": "custom.displayMode", "value": "color-background"},
+              {"id": "thresholds", "value": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 32}, {"color": "orange", "value": 64}]}}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Available RAM (GB)"},
+            "properties": [
+              {"id": "custom.width", "value": 130},
+              {"id": "unit", "value": "short"},
+              {"id": "decimals", "value": 1},
+              {"id": "custom.displayMode", "value": "gradient-gauge"},
+              {"id": "thresholds", "value": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "orange", "value": 2}, {"color": "yellow", "value": 4}, {"color": "green", "value": 8}]}}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Load Avg"},
+            "properties": [
+              {"id": "custom.width", "value": 90},
+              {"id": "unit", "value": "short"},
+              {"id": "decimals", "value": 2},
+              {"id": "custom.displayMode", "value": "gradient-gauge"},
+              {"id": "thresholds", "value": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 2}, {"color": "orange", "value": 4}, {"color": "red", "value": 8}]}}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Uptime (days)"},
+            "properties": [
+              {"id": "custom.width", "value": 110},
+              {"id": "unit", "value": "short"},
+              {"id": "decimals", "value": 0},
+              {"id": "custom.displayMode", "value": "color-background"},
+              {"id": "thresholds", "value": {"mode": "absolute", "steps": [{"color": "orange", "value": null}, {"color": "yellow", "value": 7}, {"color": "green", "value": 30}]}}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Disk Usage (%)"},
+            "properties": [
+              {"id": "custom.width", "value": 120},
+              {"id": "unit", "value": "percent"},
+              {"id": "decimals", "value": 1},
+              {"id": "custom.displayMode", "value": "gradient-gauge"},
+              {"id": "thresholds", "value": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 60}, {"color": "orange", "value": 80}, {"color": "red", "value": 90}]}}
+            ]
+          }
+        ]
+      },
+      "gridPos": {"h": 6, "w": 24, "x": 0, "y": 5},
+      "id": 103,
+      "options": {"showHeader": true, "sortBy": [{"desc": false, "displayName": "IP Address"}]},
+      "targets": [
+        {
+          "expr": "node_uname_info",
+          "format": "table",
+          "instant": true,
+          "refId": "A"
+        },
+        {
+          "expr": "count(count(node_cpu_seconds_total) by (instance, cpu)) by (instance)",
+          "format": "table",
+          "instant": true,
+          "refId": "B"
+        },
+        {
+          "expr": "node_memory_MemTotal_bytes / 1024 / 1024 / 1024",
+          "format": "table",
+          "instant": true,
+          "refId": "C"
+        },
+        {
+          "expr": "node_memory_MemAvailable_bytes / 1024 / 1024 / 1024",
+          "format": "table",
+          "instant": true,
+          "refId": "D"
+        },
+        {
+          "expr": "node_load1",
+          "format": "table",
+          "instant": true,
+          "refId": "E"
+        },
+        {
+          "expr": "(time() - node_boot_time_seconds) / 86400",
+          "format": "table",
+          "instant": true,
+          "refId": "F"
+        },
+        {
+          "expr": "100 - (node_filesystem_avail_bytes{mountpoint=\"/\",fstype!=\"rootfs\"} / node_filesystem_size_bytes{mountpoint=\"/\",fstype!=\"rootfs\"} * 100)",
+          "format": "table",
+          "instant": true,
+          "refId": "G"
+        }
+      ],
+      "title": "Server Information & Resources",
+      "transformations": [
+        {
+          "id": "seriesToColumns",
+          "options": {
+            "byField": "instance"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true,
+              "Time 4": true,
+              "Time 5": true,
+              "Time 6": true,
+              "Time 7": true,
+              "__name__": true,
+              "job": true,
+              "domainname": true,
+              "sysname": true,
+              "version": true,
+              "name 1": true,
+              "name 2": true,
+              "name 3": true,
+              "name 4": true,
+              "name 5": true,
+              "name 6": true,
+              "Value #A": true
+            },
+            "indexByName": {
+              "instance": 0,
+              "name": 1,
+              "nodename": 2,
+              "release": 3,
+              "machine": 4,
+              "Value #B": 5,
+              "Value #C": 6,
+              "Value #D": 7,
+              "Value #E": 8,
+              "Value #F": 9,
+              "Value #G": 10
+            },
+            "renameByName": {
+              "instance": "IP Address",
+              "name": "Server Name",
+              "nodename": "Hostname",
+              "release": "OS Version",
+              "machine": "Architecture",
+              "Value #B": "CPU Cores",
+              "Value #C": "Total RAM (GB)",
+              "Value #D": "Available RAM (GB)",
+              "Value #E": "Load Avg",
+              "Value #F": "Uptime (days)",
+              "Value #G": "Disk Usage (%)"
+            }
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 11},
+      "id": 300,
+      "panels": [],
+      "title": "Port & Connection Monitoring",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "yellow", "value": 100},
+              {"color": "orange", "value": 500},
+              {"color": "red", "value": 1000}
+            ]
+          },
+          "unit": "short"
+        }
+      },
+      "gridPos": {"h": 5, "w": 4, "x": 0, "y": 12},
+      "id": 301,
+      "options": {
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"]},
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "targets": [{"expr": "sum(node_netstat_Tcp_CurrEstab{instance=~\"$server\"})", "refId": "A"}],
+      "title": "TCP Established",
+      "type": "gauge"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "yellow", "value": 50},
+              {"color": "orange", "value": 100},
+              {"color": "red", "value": 200}
+            ]
+          },
+          "unit": "short"
+        }
+      },
+      "gridPos": {"h": 5, "w": 4, "x": 4, "y": 12},
+      "id": 302,
+      "options": {
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"]},
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "targets": [{"expr": "sum(node_sockstat_TCP_inuse{instance=~\"$server\"})", "refId": "A"}],
+      "title": "TCP Ports in Use",
+      "type": "gauge"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "yellow", "value": 20},
+              {"color": "orange", "value": 50},
+              {"color": "red", "value": 100}
+            ]
+          },
+          "unit": "short"
+        }
+      },
+      "gridPos": {"h": 5, "w": 4, "x": 8, "y": 12},
+      "id": 303,
+      "options": {
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"]},
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "targets": [{"expr": "sum(node_sockstat_UDP_inuse{instance=~\"$server\"})", "refId": "A"}],
+      "title": "UDP Ports in Use",
+      "type": "gauge"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "yellow", "value": 1000},
+              {"color": "orange", "value": 5000},
+              {"color": "red", "value": 10000}
+            ]
+          },
+          "unit": "short"
+        }
+      },
+      "gridPos": {"h": 5, "w": 4, "x": 12, "y": 12},
+      "id": 304,
+      "options": {
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"]},
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "targets": [{"expr": "sum(node_sockstat_sockets_used{instance=~\"$server\"})", "refId": "A"}],
+      "title": "Total Sockets Used",
+      "type": "gauge"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "yellow", "value": 100},
+              {"color": "red", "value": 500}
+            ]
+          },
+          "unit": "short"
+        }
+      },
+      "gridPos": {"h": 5, "w": 4, "x": 16, "y": 12},
+      "id": 305,
+      "options": {
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"]},
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "targets": [{"expr": "sum(node_sockstat_TCP_tw{instance=~\"$server\"})", "refId": "A"}],
+      "title": "TCP TIME_WAIT",
+      "type": "gauge"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "yellow", "value": 10},
+              {"color": "red", "value": 50}
+            ]
+          },
+          "unit": "short"
+        }
+      },
+      "gridPos": {"h": 5, "w": 4, "x": 20, "y": 12},
+      "id": 306,
+      "options": {
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"]},
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "targets": [{"expr": "sum(node_sockstat_TCP_orphan{instance=~\"$server\"})", "refId": "A"}],
+      "title": "TCP Orphan",
+      "type": "gauge"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never"
+          },
+          "unit": "short"
+        }
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 17},
+      "id": 307,
+      "options": {
+        "legend": {"calcs": ["mean", "last", "max"], "displayMode": "table", "placement": "bottom"},
+        "tooltip": {"mode": "multi"}
+      },
+      "targets": [
+        {"expr": "node_netstat_Tcp_CurrEstab{instance=~\"$server\"}", "legendFormat": "{{instance}} - Established"},
+        {"expr": "node_sockstat_TCP_tw{instance=~\"$server\"}", "legendFormat": "{{instance}} - TIME_WAIT"},
+        {"expr": "node_sockstat_TCP_orphan{instance=~\"$server\"}", "legendFormat": "{{instance}} - Orphan"}
+      ],
+      "title": "TCP Connection States",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never"
+          },
+          "unit": "short"
+        }
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 17},
+      "id": 308,
+      "options": {
+        "legend": {"calcs": ["mean", "last", "max"], "displayMode": "table", "placement": "bottom"},
+        "tooltip": {"mode": "multi"}
+      },
+      "targets": [
+        {"expr": "node_sockstat_TCP_inuse{instance=~\"$server\"}", "legendFormat": "{{instance}} - TCP"},
+        {"expr": "node_sockstat_UDP_inuse{instance=~\"$server\"}", "legendFormat": "{{instance}} - UDP"},
+        {"expr": "node_sockstat_RAW_inuse{instance=~\"$server\"}", "legendFormat": "{{instance}} - RAW"}
+      ],
+      "title": "Ports in Use by Protocol",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never"
+          },
+          "unit": "cps"
+        }
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 25},
+      "id": 309,
+      "options": {
+        "legend": {"calcs": ["mean", "max"], "displayMode": "table", "placement": "bottom"},
+        "tooltip": {"mode": "multi"}
+      },
+      "targets": [
+        {"expr": "rate(node_netstat_Tcp_ActiveOpens{instance=~\"$server\"}[5m])", "legendFormat": "{{instance}} - Active Opens"},
+        {"expr": "rate(node_netstat_Tcp_PassiveOpens{instance=~\"$server\"}[5m])", "legendFormat": "{{instance}} - Passive Opens"}
+      ],
+      "title": "TCP Connection Opens Rate",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never"
+          },
+          "unit": "short"
+        }
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 25},
+      "id": 310,
+      "options": {
+        "legend": {"calcs": ["mean", "max"], "displayMode": "table", "placement": "bottom"},
+        "tooltip": {"mode": "multi"}
+      },
+      "targets": [
+        {"expr": "rate(node_netstat_TcpExt_ListenDrops{instance=~\"$server\"}[5m])", "legendFormat": "{{instance}} - Listen Drops"},
+        {"expr": "rate(node_netstat_TcpExt_ListenOverflows{instance=~\"$server\"}[5m])", "legendFormat": "{{instance}} - Listen Overflows"}
+      ],
+      "title": "TCP Listen Queue Issues",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 33},
+      "id": 201,
+      "panels": [],
+      "title": "Server Network Traffic & Performance (Filter by Server)",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "never"},
+          "unit": "bps"
+        },
+        "overrides": [{
+          "matcher": {"id": "byRegexp", "options": "/.*TX.*/"},
+          "properties": [{"id": "custom.transform", "value": "negative-Y"}]
+        }]
+      },
+      "gridPos": {"h": 10, "w": 16, "x": 0, "y": 34},
+      "id": 1,
+      "options": {
+        "legend": {"calcs": ["mean", "max", "last"], "displayMode": "table", "placement": "bottom"},
+        "tooltip": {"mode": "multi"}
+      },
+      "targets": [
+        {"expr": "rate(node_network_receive_bytes_total{instance=~\"$server\", device!~\"lo|veth.*|docker.*|br-.*\"}[5m]) * 8", "legendFormat": "{{instance}} - {{device}} RX"},
+        {"expr": "rate(node_network_transmit_bytes_total{instance=~\"$server\", device!~\"lo|veth.*|docker.*|br-.*\"}[5m]) * 8", "legendFormat": "{{instance}} - {{device}} TX"}
+      ],
+      "title": "Network Traffic - Bandwidth per Interface",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "yellow", "value": 1000000000},
+              {"color": "orange", "value": 5000000000},
+              {"color": "red", "value": 10000000000}
+            ]
+          },
+          "unit": "bps"
+        }
+      },
+      "gridPos": {"h": 5, "w": 4, "x": 16, "y": 34},
+      "id": 2,
+      "options": {"orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"]}, "showThresholdLabels": false, "showThresholdMarkers": true},
+      "targets": [{"expr": "sum(rate(node_network_receive_bytes_total{instance=~\"$server\", device!~\"lo|veth.*|docker.*|br-.*\"}[5m])) * 8"}],
+      "title": "Total RX",
+      "type": "gauge"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "yellow", "value": 1000000000},
+              {"color": "orange", "value": 5000000000},
+              {"color": "red", "value": 10000000000}
+            ]
+          },
+          "unit": "bps"
+        }
+      },
+      "gridPos": {"h": 5, "w": 4, "x": 20, "y": 34},
+      "id": 3,
+      "options": {"orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"]}, "showThresholdLabels": false, "showThresholdMarkers": true},
+      "targets": [{"expr": "sum(rate(node_network_transmit_bytes_total{instance=~\"$server\", device!~\"lo|veth.*|docker.*|br-.*\"}[5m])) * 8"}],
+      "title": "Total TX",
+      "type": "gauge"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 20, "lineWidth": 2, "showPoints": "auto", "pointSize": 5},
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 5, "w": 8, "x": 16, "y": 39},
+      "id": 105,
+      "options": {
+        "legend": {"calcs": ["mean", "last", "max"], "displayMode": "table", "placement": "bottom"},
+        "tooltip": {"mode": "multi"}
+      },
+      "targets": [
+        {"expr": "probe_duration_seconds{job=\"ping\"} * 1000", "legendFormat": "{{instance}}"},
+        {"expr": "probe_icmp_duration_seconds{job=\"ping\"} * 1000", "legendFormat": "ICMP - {{instance}}"}
+      ],
+      "title": "Server Ping Latency",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {"hideFrom": {"tooltip": false, "viz": false, "legend": false}},
+          "mappings": [],
+          "unit": "decbytes"
+        }
+      },
+      "gridPos": {"h": 8, "w": 8, "x": 0, "y": 44},
+      "id": 104,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "right", "values": ["value"]},
+        "pieType": "donut",
+        "tooltip": {"mode": "single"}
+      },
+      "targets": [{
+        "expr": "topk(5, sum(increase(node_network_receive_bytes_total{instance=~\"$server\", device!~\"lo|veth.*|docker.*|br-.*\"}[1h])) by (instance, device))",
+        "legendFormat": "{{instance}} - {{device}}"
+      }],
+      "title": "Top 5 Interfaces by Data (1h)",
+      "type": "piechart"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"},
+          "unit": "pps"
+        }
+      },
+      "gridPos": {"h": 8, "w": 8, "x": 8, "y": 44},
+      "id": 5,
+      "options": {
+        "legend": {"calcs": ["mean", "max"], "displayMode": "list", "placement": "bottom"},
+        "tooltip": {"mode": "multi"}
+      },
+      "targets": [
+        {"expr": "rate(node_network_receive_errs_total{instance=~\"$server\", device!~\"lo|veth.*|docker.*|br-.*\"}[5m])", "legendFormat": "{{instance}} - {{device}} RX err"},
+        {"expr": "rate(node_network_transmit_errs_total{instance=~\"$server\", device!~\"lo|veth.*|docker.*|br-.*\"}[5m])", "legendFormat": "{{instance}} - {{device}} TX err"}
+      ],
+      "title": "Network Errors",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 10, "lineWidth": 1, "showPoints": "never"},
+          "unit": "pps"
+        }
+      },
+      "gridPos": {"h": 8, "w": 8, "x": 16, "y": 44},
+      "id": 6,
+      "options": {
+        "legend": {"calcs": ["mean", "max"], "displayMode": "list", "placement": "bottom"},
+        "tooltip": {"mode": "multi"}
+      },
+      "targets": [
+        {"expr": "rate(node_network_receive_drop_total{instance=~\"$server\", device!~\"lo|veth.*|docker.*|br-.*\"}[5m])", "legendFormat": "{{instance}} - {{device}} RX drop"},
+        {"expr": "rate(node_network_transmit_drop_total{instance=~\"$server\", device!~\"lo|veth.*|docker.*|br-.*\"}[5m])", "legendFormat": "{{instance}} - {{device}} TX drop"}
+      ],
+      "title": "Packet Drops",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 30,
+  "style": "dark",
+  "tags": ["traffic", "network", "monitoring", "ports"],
+  "templating": {
+    "list": [{
+      "allValue": ".*",
+      "current": {"selected": false, "text": "All", "value": "$__all"},
+      "datasource": "Prometheus",
+      "definition": "label_values(node_network_receive_bytes_total, instance)",
+      "hide": 0,
+      "includeAll": true,
+      "label": "Server",
+      "multi": true,
+      "name": "server",
+      "options": [],
+      "query": {
+        "query": "label_values(node_network_receive_bytes_total, instance)",
+        "refId": "PrometheusVariableQueryEditor-VariableQuery"
+      },
+      "refresh": 1,
+      "regex": "",
+      "skipUrlSync": false,
+      "sort": 1,
+      "type": "query"
+    }]
+  },
+  "time": {"from": "now-6h", "to": "now"},
+  "timepicker": {},
+  "timezone": "",
+  "title": "Network Traffic Monitoring",
+  "uid": "traffic-monitoring",
+  "version": 8
+}

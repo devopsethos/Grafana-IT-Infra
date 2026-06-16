@@ -1,0 +1,11 @@
+groups:
+- name: ping_alerts
+  rules:
+  - alert: ServerDown
+    expr: probe_success == 0
+    for: 30s
+    labels:
+      severity: critical
+    annotations:
+      summary: "Server {{ $labels.instance }} DOWN"
+      description: "Ping to {{ $labels.instance }} has failed for more than 30 seconds."

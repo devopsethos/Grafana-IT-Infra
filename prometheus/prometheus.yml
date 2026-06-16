@@ -1,0 +1,109 @@
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+  scrape_timeout: 25s
+
+rule_files:
+  - alert_rules.yml      # <<< TARUH DI SINI SAJA
+
+scrape_configs:
+  - job_name: 'prometheus'
+    scrape_interval: 5s
+    scrape_timeout: 5s
+    tls_config:
+      insecure_skip_verify: true
+    static_configs:
+      - targets: ['mk_prometheus:9090']
+
+  - job_name: 'Mikrotik'
+    scrape_interval: 120s
+    scrape_timeout: 110s
+    metrics_path: /snmp
+    params:
+      module: [mikrotik]
+    static_configs:
+      - targets:
+        - 38.47.180.48
+        - 103.115.164.121
+        - 103.115.164.134
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: mk_snmp_exporter:9116
+
+  - job_name: 'servers'
+    static_configs:
+      - targets:
+          - 89.21.85.8:9100
+        labels:
+          name: 'etos-ip-8-server'
+      - targets:
+          - 89.21.85.6:9100
+        labels:
+          name: 'etos-ip-6-server'
+      - targets:
+          - 89.21.85.2:9100
+        labels:
+          name: 'etos-ip-2-server'
+      - targets:
+          - 103.94.238.154:9100
+        labels:
+          name: 'WACOS-ip-server'
+
+
+  - job_name: 'ping'
+    metrics_path: /probe
+    params:
+      module: [icmp]
+    static_configs:
+      - targets:
+        - 38.47.180.48
+        - 89.21.85.6
+        - 89.21.85.8
+        - 89.21.85.2
+        - 103.94.238.154
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
+
+  - job_name: 'ping_external'
+    metrics_path: /probe
+    params:
+      module: [icmp]
+    static_configs:
+      - targets:
+        - 8.8.8.8
+        - 1.1.1.1
+        labels:
+          group: 'external'
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
+      - source_labels: [instance]
+        target_label: target_name
+        regex: '8.8.8.8'
+        replacement: 'Google DNS'
+      - source_labels: [instance]
+        target_label: target_name
+        regex: '1.1.1.1'
+        replacement: 'Cloudflare DNS'
+
+  - job_name: 'cadvisor'
+    scrape_interval: 15s
+    scrape_timeout: 10s
+    static_configs:
+      - targets:
+        - mk_cadvisor:8080
+
+

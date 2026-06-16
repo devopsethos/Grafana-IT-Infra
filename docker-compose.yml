@@ -1,0 +1,91 @@
+version: '3.9'
+
+services:
+  grafana:
+    image: grafana/grafana:10.4.2
+    container_name: mk_grafana
+    restart: always
+    env_file:
+      - .grafana
+    environment:
+      - GF_RENDERING_SERVER_URL=http://grafana-renderer:8081/render
+      - GF_RENDERING_CALLBACK_URL=http://grafana:3000/
+      - GF_SERVER_DOMAIN=grafana
+      - GF_AUTH_DISABLE_LOGIN_FORM=false
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_NAME=Main Org.
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+    volumes:
+      - ./grafana/provisioning/:/etc/grafana/provisioning/
+      - ./grafana/grafana_config/grafana.ini:/etc/grafana/grafana.ini
+      - ./grafana/data:/var/lib/grafana        # <<< WAJIB SUPAYA USER TIDAK RESET
+    ports:
+      - "3000:3000"
+    depends_on:
+      - grafana-renderer
+
+  grafana-renderer:
+    image: grafana/grafana-image-renderer:latest
+    container_name: mk_grafana_renderer
+    restart: always
+    ports:
+      - "8090:8081"
+    environment:
+      - IGNORE_HTTPS_ERRORS=true
+      - BROWSER_TZ=Asia/Jakarta
+      - HTTP_BASIC_AUTH_USER=admin
+      - HTTP_BASIC_AUTH_PASSWORD=admin
+
+  prometheus:
+    image: prom/prometheus
+    container_name: mk_prometheus
+    restart: always
+    env_file:
+      - .prometheus
+    user: ${CURRENT_USER}
+    volumes:
+      - ./prometheus/:/etc/prometheus
+      - ./prometheus/data/:/prometheus
+    ports:
+      - "9090:9090"
+
+  snmp_exporter:
+    image: prom/snmp-exporter:latest
+    container_name: mk_snmp_exporter
+    restart: always
+    volumes:
+      - ./snmp/snmp.yml:/etc/snmp_exporter/snmp.yml
+    ports:
+      - "9116:9116"
+    depends_on:
+      - prometheus
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  blackbox:
+    image: prom/blackbox-exporter
+    container_name: blackbox
+    restart: always
+    volumes:
+      - ./blackbox/blackbox.yml:/etc/blackbox_exporter/config.yml
+    ports:
+      - "9115:9115"
+    command:
+      - '--config.file=/etc/blackbox_exporter/config.yml'
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    container_name: mk_cadvisor
+    restart: always
+    privileged: true
+    devices:
+      - /dev/kmsg
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    ports:
+      - "8080:8080"
+
